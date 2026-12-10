@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fetchApi } from '../../services/api'
 import EditorExclusiones from './EditorExclusiones'
 import PanelAprobaciones from './PanelAprobaciones'
+import { PixelGearIcon, PixelDiceIcon } from '../christmas/PixelIcons'
 
 export default function PanelAdminSorteo({
     estadoSorteo,
@@ -113,12 +114,22 @@ export default function PanelAdminSorteo({
     }
 
     return (
-        <section className="bg-gray-800 border border-amber-500/40 rounded-2xl p-6 shadow-lg space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-700 pb-4">
+        <section
+            className="ss-glass rounded-2xl p-6 space-y-6"
+            style={{ borderColor: 'var(--ss-border-strong)' }}
+        >
+            <div
+                className="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+                style={{ borderColor: 'var(--ss-border)' }}
+            >
                 <div>
-                    <h2 className="text-lg font-bold text-amber-300">Panel de Administrador ⚙️</h2>
-                    <p className="text-xs text-gray-400">
-                        Aprueba nuevos familiares, configura presupuesto, fecha, exclusiones y ejecuta el sorteo.
+                    <div className="flex items-center gap-2" style={{ color: 'var(--ss-gold)' }}>
+                        <PixelGearIcon className="w-5 h-5" />
+                        <h2 className="font-display text-lg font-bold">Panel de Administrador</h2>
+                    </div>
+                    <p className="text-xs ss-text-muted mt-0.5">
+                        Aprueba nuevos familiares, configura presupuesto, fecha, exclusiones y
+                        ejecuta el sorteo.
                     </p>
                 </div>
 
@@ -127,9 +138,10 @@ export default function PanelAdminSorteo({
                         type="button"
                         disabled={ejecutando}
                         onClick={handleEjecutarSorteo}
-                        className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold transition shadow disabled:opacity-50 cursor-pointer"
+                        className="ss-btn-pine px-5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
                     >
-                        {ejecutando ? 'Sorteando...' : 'Ejecutar Sorteo 🎲'}
+                        <PixelDiceIcon className="w-4 h-4" />
+                        <span>{ejecutando ? 'Sorteando...' : 'Ejecutar Sorteo'}</span>
                     </button>
                 ) : confirmarReinicio ? (
                     <div className="flex items-center gap-2">
@@ -137,14 +149,14 @@ export default function PanelAdminSorteo({
                             type="button"
                             disabled={ejecutando}
                             onClick={handleReiniciarSorteo}
-                            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                            className="ss-btn-primary px-4 py-2 rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer"
                         >
                             {ejecutando ? 'Reiniciando...' : 'Sí, reiniciar'}
                         </button>
                         <button
                             type="button"
                             onClick={() => setConfirmarReinicio(false)}
-                            className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs cursor-pointer"
+                            className="ss-btn-secondary px-3 py-2 rounded-lg text-xs cursor-pointer"
                         >
                             Cancelar
                         </button>
@@ -153,29 +165,23 @@ export default function PanelAdminSorteo({
                     <button
                         type="button"
                         onClick={() => setConfirmarReinicio(true)}
-                        className="px-4 py-2 bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/40 rounded-lg text-xs font-bold transition cursor-pointer"
+                        className="ss-alert-warn px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer"
                     >
                         Reiniciar Sorteo
                     </button>
                 )}
             </div>
 
-            {adminMsg && (
-                <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 text-sm rounded-lg">
-                    {adminMsg}
-                </div>
-            )}
+            {adminMsg && <div className="p-3 ss-alert-success text-sm rounded-xl">{adminMsg}</div>}
 
             {adminError && (
-                <div className="p-3 bg-red-500/10 border border-red-500 text-red-400 text-sm rounded-lg">
-                    {adminError}
-                </div>
+                <div className="p-3 ss-alert-error text-sm rounded-xl">{adminError}</div>
             )}
 
             <form onSubmit={handleGuardarConfig} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                        <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                             Título del intercambio
                         </label>
                         <input
@@ -186,12 +192,12 @@ export default function PanelAdminSorteo({
                             }
                             required
                             maxLength={120}
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-amber-400"
+                            className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                        <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                             Fecha del intercambio
                         </label>
                         <input
@@ -203,12 +209,12 @@ export default function PanelAdminSorteo({
                                     fechaIntercambio: e.target.value
                                 }))
                             }
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-amber-400"
+                            className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                        <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                             Presupuesto mínimo (MXN)
                         </label>
                         <input
@@ -223,12 +229,12 @@ export default function PanelAdminSorteo({
                                 }))
                             }
                             placeholder="Ej. 300"
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-amber-400"
+                            className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                        <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                             Presupuesto máximo (MXN)
                         </label>
                         <input
@@ -243,7 +249,7 @@ export default function PanelAdminSorteo({
                                 }))
                             }
                             placeholder="Ej. 800"
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-amber-400"
+                            className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                         />
                     </div>
                 </div>
@@ -260,7 +266,7 @@ export default function PanelAdminSorteo({
                     <button
                         type="submit"
                         disabled={guardandoConfig}
-                        className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-bold transition shadow disabled:opacity-50 cursor-pointer"
+                        className="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold transition shadow disabled:opacity-50 cursor-pointer"
                     >
                         {guardandoConfig ? 'Guardando...' : 'Guardar configuración'}
                     </button>

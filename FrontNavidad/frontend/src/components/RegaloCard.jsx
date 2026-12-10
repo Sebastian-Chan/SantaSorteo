@@ -2,7 +2,7 @@ import { getPrioridadInfo, formatearPrecio, esEnlaceSeguro } from '../utils/prio
 
 export default function RegaloCard({
     regalo,
-    className = 'bg-gray-800 border border-gray-700 rounded-xl p-5 shadow',
+    className = 'ss-glass rounded-2xl p-5',
     extraHeader = null,
     extraContent = null,
     acciones = null,
@@ -19,7 +19,7 @@ export default function RegaloCard({
                     {extraHeader}
 
                     <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-semibold text-white break-words">
+                        <h3 className="font-display text-lg font-bold ss-text break-words">
                             {regalo.titulo}
                         </h3>
                         <span
@@ -28,14 +28,21 @@ export default function RegaloCard({
                             {prioridadInfo.etiqueta}
                         </span>
                         {precioFormateado && (
-                            <span className="text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                            <span
+                                className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                                style={{
+                                    background: 'var(--ss-pine-soft)',
+                                    color: 'var(--ss-pine)',
+                                    border: '1px solid var(--ss-success-border)'
+                                }}
+                            >
                                 ~ {precioFormateado}
                             </span>
                         )}
                     </div>
 
                     {regalo.descripcion && (
-                        <p className="text-sm text-gray-300 whitespace-pre-line break-words">
+                        <p className="text-sm ss-text-muted whitespace-pre-line break-words">
                             {regalo.descripcion}
                         </p>
                     )}
@@ -45,7 +52,8 @@ export default function RegaloCard({
                             href={regalo.enlace}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-block text-xs text-red-400 hover:text-red-300 underline"
+                            className="inline-block text-xs font-semibold underline"
+                            style={{ color: 'var(--ss-crimson)' }}
                         >
                             Ver enlace de referencia ↗
                         </a>

@@ -2,22 +2,22 @@ export const PRIORIDADES = [
     {
         valor: 1,
         etiqueta: 'Bajo',
-        badgeClass: 'bg-gray-700/70 text-gray-300 border-gray-600'
+        badgeClass: 'bg-slate-500/15 text-slate-400 border-slate-500/35'
     },
     {
         valor: 2,
         etiqueta: 'Medio',
-        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+        badgeClass: 'bg-sky-500/15 text-sky-500 border-sky-500/35'
     },
     {
         valor: 3,
         etiqueta: 'Alto',
-        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        badgeClass: 'bg-amber-500/15 text-amber-500 border-amber-500/40'
     },
     {
         valor: 4,
         etiqueta: '¡Lo necesito ya!',
-        badgeClass: 'bg-red-500/20 text-red-300 border-red-500/40'
+        badgeClass: 'bg-rose-500/15 text-rose-500 border-rose-500/40'
     }
 ]
 

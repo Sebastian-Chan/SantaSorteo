@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { formatearPrecio } from '../utils/prioridades'
 import RevelarAmigo from '../components/sorteo/RevelarAmigo'
 import PanelAdminSorteo from '../components/sorteo/PanelAdminSorteo'
+import CountdownNavidad from '../components/christmas/CountdownNavidad'
+import { PixelSantaHatIcon } from '../components/christmas/PixelIcons'
 
 const formatearFechaInput = (fechaIso) => {
     if (!fechaIso) return ''
@@ -120,48 +122,58 @@ export default function Sorteo() {
     const maxFormateado = formatearPrecio(estadoSorteo?.presupuestoMax)
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10 space-y-7">
             <div className="text-center">
-                <h1 className="text-3xl font-bold tracking-tight">
-                    {estadoSorteo?.titulo || 'Sorteo de Amigo Secreto'} 🎅
-                </h1>
-                <p className="text-gray-400 mt-2 text-sm">
+                <div className="inline-flex items-center justify-center gap-2.5">
+                    <PixelSantaHatIcon className="w-7 h-7" />
+                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight ss-text">
+                        {estadoSorteo?.titulo || 'Sorteo de Amigo Secreto'}
+                    </h1>
+                </div>
+                <p className="ss-text-muted mt-2 text-sm">
                     Descubre en privado a quién te tocó regalar esta Navidad.
                 </p>
             </div>
 
-            {loading && <div className="text-center py-16 text-gray-400">Cargando sorteo...</div>}
+            {loading && <div className="text-center py-16 ss-text-muted">Cargando sorteo...</div>}
 
             {error && (
-                <div className="p-4 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-center text-sm">
-                    {error}
-                </div>
+                <div className="p-4 ss-alert-error rounded-xl text-center text-sm">{error}</div>
             )}
 
             {!loading && !error && estadoSorteo && (
                 <>
+                    <CountdownNavidad
+                        fechaIntercambio={estadoSorteo.fechaIntercambio}
+                        titulo={estadoSorteo.titulo}
+                    />
+
                     <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow text-center">
-                            <span className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                        <div className="ss-glass rounded-2xl p-5 text-center">
+                            <span className="text-xs uppercase tracking-wider ss-text-muted font-semibold">
                                 Estado
                             </span>
-                            <p className="mt-1 text-lg font-bold">
+                            <p className="mt-1 font-display text-lg font-bold">
                                 {estadoSorteo.estado === 'sorteado' ? (
-                                    <span className="text-emerald-400">¡Sorteo realizado!</span>
+                                    <span style={{ color: 'var(--ss-pine)' }}>
+                                        ¡Sorteo realizado!
+                                    </span>
                                 ) : (
-                                    <span className="text-amber-300">Pendiente de sortear</span>
+                                    <span style={{ color: 'var(--ss-gold)' }}>
+                                        Pendiente de sortear
+                                    </span>
                                 )}
                             </p>
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs ss-text-muted mt-1">
                                 {estadoSorteo.totalParticipantes} familiares registrados
                             </p>
                         </div>
 
-                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow text-center">
-                            <span className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                        <div className="ss-glass rounded-2xl p-5 text-center">
+                            <span className="text-xs uppercase tracking-wider ss-text-muted font-semibold">
                                 Presupuesto sugerido
                             </span>
-                            <p className="mt-1 text-lg font-bold text-white">
+                            <p className="mt-1 font-display text-lg font-bold ss-text">
                                 {minFormateado && maxFormateado
                                     ? `${minFormateado} – ${maxFormateado}`
                                     : maxFormateado
@@ -172,11 +184,11 @@ export default function Sorteo() {
                             </p>
                         </div>
 
-                        <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow text-center">
-                            <span className="text-xs uppercase tracking-wider text-gray-400 font-semibold">
+                        <div className="ss-glass rounded-2xl p-5 text-center">
+                            <span className="text-xs uppercase tracking-wider ss-text-muted font-semibold">
                                 Fecha del intercambio
                             </span>
-                            <p className="mt-1 text-lg font-bold text-white">
+                            <p className="mt-1 font-display text-lg font-bold ss-text">
                                 {fechaLegible || 'Por definir'}
                             </p>
                         </div>

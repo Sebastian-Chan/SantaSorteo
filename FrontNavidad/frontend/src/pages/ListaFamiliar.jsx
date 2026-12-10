@@ -6,6 +6,7 @@ import { useApi } from '../hooks/useApi'
 import { OBJECT_ID_REGEX } from '../utils/constants'
 import RegaloCard from '../components/RegaloCard'
 import PreguntasRegalo from '../components/PreguntasRegalo'
+import { PixelGiftIcon } from '../components/christmas/PixelIcons'
 
 export default function ListaFamiliar() {
     const { userId } = useParams()
@@ -97,43 +98,44 @@ export default function ListaFamiliar() {
     const errorVisible = !idValido ? 'El identificador del familiar no es válido.' : error
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
             <div className="mb-6">
                 <Link
                     to="/familia"
-                    className="inline-flex items-center text-sm text-gray-400 hover:text-white transition"
+                    className="inline-flex items-center text-sm ss-text-muted hover:underline transition"
                 >
                     ← Volver a Familia
                 </Link>
             </div>
 
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight">
-                    Lista de {memberName || 'Familiar'} 🎁
-                </h1>
-                <p className="text-gray-400 mt-1 text-sm">
+                <div className="flex items-center gap-2.5">
+                    <PixelGiftIcon className="w-7 h-7" />
+                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight ss-text">
+                        Lista de {memberName || 'Familiar'}
+                    </h1>
+                </div>
+                <p className="ss-text-muted mt-1 text-sm">
                     Aparta los regalos que planeas comprar para que nadie los repita.
                 </p>
             </div>
 
             {accionError && (
-                <div className="p-4 mb-6 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-sm">
-                    {accionError}
-                </div>
+                <div className="p-4 mb-6 ss-alert-error rounded-xl text-sm">{accionError}</div>
             )}
 
             {loading && (
-                <div className="text-center py-16 text-gray-400">Cargando lista de deseos...</div>
+                <div className="text-center py-16 ss-text-muted">Cargando lista de deseos...</div>
             )}
 
             {errorVisible && (
-                <div className="p-4 mb-6 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-center text-sm">
+                <div className="p-4 mb-6 ss-alert-error rounded-xl text-center text-sm">
                     {errorVisible}
                 </div>
             )}
 
             {!loading && !errorVisible && regalos.length === 0 && (
-                <div className="text-center py-16 bg-gray-800/50 border border-gray-700/70 rounded-xl text-gray-400">
+                <div className="text-center py-16 ss-glass-soft rounded-2xl ss-text-muted">
                     {memberName || 'Este familiar'} todavía no ha agregado regalos a su lista.
                 </div>
             )}
@@ -154,12 +156,12 @@ export default function ListaFamiliar() {
                     const apartadoPorOtro = Boolean(compradorId && !apartadoPorMi)
                     const estaProcesando = procesandoId === regalo._id
 
-                    const cardClass = `rounded-xl p-5 shadow border transition ${
+                    const cardClass = `rounded-2xl p-5 transition ${
                         apartadoPorOtro
-                            ? 'bg-gray-800/50 border-gray-700/60 opacity-80'
+                            ? 'ss-glass-soft opacity-75'
                             : apartadoPorMi
-                              ? 'bg-gray-800 border-emerald-500/40'
-                              : 'bg-gray-800 border-gray-700'
+                              ? 'ss-glass ring-1 ring-emerald-500/40'
+                              : 'ss-glass'
                     }`
 
                     return (
@@ -174,15 +176,20 @@ export default function ListaFamiliar() {
                                             type="button"
                                             disabled={estaProcesando}
                                             onClick={() => handleApartar(regalo._id)}
-                                            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition shadow disabled:opacity-50 cursor-pointer"
+                                            className="ss-btn-primary px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
                                         >
-                                            {estaProcesando ? 'Apartando...' : 'Apartar regalo 🎁'}
+                                            <PixelGiftIcon className="w-4 h-4" />
+                                            <span>
+                                                {estaProcesando
+                                                    ? 'Apartando...'
+                                                    : 'Apartar regalo'}
+                                            </span>
                                         </button>
                                     )}
 
                                     {apartadoPorMi && (
                                         <>
-                                            <span className="text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">
+                                            <span className="text-xs font-semibold ss-alert-success px-3 py-1 rounded-full">
                                                 ✓ Lo apartaste tú
                                             </span>
                                             {confirmarLiberarId === regalo._id ? (
@@ -200,7 +207,7 @@ export default function ListaFamiliar() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setConfirmarLiberarId(null)}
-                                                        className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs transition cursor-pointer"
+                                                        className="ss-btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
                                                     >
                                                         No
                                                     </button>
@@ -208,8 +215,10 @@ export default function ListaFamiliar() {
                                             ) : (
                                                 <button
                                                     type="button"
-                                                    onClick={() => setConfirmarLiberarId(regalo._id)}
-                                                    className="text-xs text-gray-400 hover:text-amber-300 underline cursor-pointer"
+                                                    onClick={() =>
+                                                        setConfirmarLiberarId(regalo._id)
+                                                    }
+                                                    className="text-xs ss-text-muted hover:underline cursor-pointer"
                                                 >
                                                     Liberar regalo
                                                 </button>
@@ -218,7 +227,7 @@ export default function ListaFamiliar() {
                                     )}
 
                                     {apartadoPorOtro && (
-                                        <span className="text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-full">
+                                        <span className="text-xs font-semibold ss-alert-warn px-3 py-1.5 rounded-full">
                                             Apartado por {compradorNombre}
                                         </span>
                                     )}

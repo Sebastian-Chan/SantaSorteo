@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fetchApi } from '../services/api'
 import { MAX_PREGUNTAS_POR_REGALO } from '../utils/constants'
+import { PixelChatIcon } from './christmas/PixelIcons'
 
 export default function PreguntasRegalo({
     regaloId,
@@ -74,14 +75,17 @@ export default function PreguntasRegalo({
     }
 
     return (
-        <div className="mt-3 pt-3 border-t border-gray-700/70">
+        <div
+            className="mt-3 pt-3 border-t"
+            style={{ borderColor: 'var(--ss-border)' }}
+        >
             <button
                 type="button"
                 onClick={() => setAbierto((prev) => !prev)}
-                className="inline-flex items-center gap-2 text-xs font-medium text-gray-300 hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-2 text-xs font-semibold ss-text-muted hover:opacity-100 transition cursor-pointer"
             >
+                <PixelChatIcon className="w-4 h-4" />
                 <span>
-                    💬{' '}
                     {preguntas.length === 0
                         ? esDueno
                             ? 'Sin preguntas todavía'
@@ -89,23 +93,21 @@ export default function PreguntasRegalo({
                         : `${preguntas.length} ${preguntas.length === 1 ? 'pregunta' : 'preguntas'}`}
                 </span>
                 {esDueno && sinResponder > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
+                    <span className="px-2 py-0.5 rounded-full ss-alert-warn font-semibold">
                         {sinResponder} sin responder
                     </span>
                 )}
-                <span className="text-gray-500">{abierto ? '▲' : '▼'}</span>
+                <span className="opacity-70">{abierto ? '▲' : '▼'}</span>
             </button>
 
             {abierto && (
                 <div className="mt-3 space-y-3">
                     {error && (
-                        <div className="p-2.5 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-xs">
-                            {error}
-                        </div>
+                        <div className="p-2.5 ss-alert-error rounded-xl text-xs">{error}</div>
                     )}
 
                     {preguntas.length === 0 ? (
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs ss-text-muted">
                             {esDueno
                                 ? 'Nadie ha hecho preguntas sobre este regalo aún.'
                                 : 'Sé el primero en preguntar (tu nombre nunca se mostrará).'}
@@ -115,30 +117,36 @@ export default function PreguntasRegalo({
                             {preguntas.map((p) => (
                                 <li
                                     key={p._id}
-                                    className="bg-gray-900/60 border border-gray-700/80 rounded-lg p-3 space-y-2"
+                                    className="ss-glass-soft rounded-xl p-3 space-y-2"
                                 >
                                     <div>
-                                        <span className="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">
+                                        <span className="text-[11px] uppercase tracking-wider ss-text-muted font-semibold">
                                             Familiar anónimo preguntó:
                                         </span>
-                                        <p className="text-sm text-gray-100 mt-0.5 break-words">
+                                        <p className="text-sm ss-text mt-0.5 break-words">
                                             {p.texto}
                                         </p>
                                     </div>
 
                                     {p.respuesta && respondiendoId !== p._id && (
-                                        <div className="pl-3 border-l-2 border-emerald-500/50">
-                                            <span className="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">
+                                        <div
+                                            className="pl-3 border-l-2"
+                                            style={{ borderColor: 'var(--ss-pine)' }}
+                                        >
+                                            <span
+                                                className="text-[11px] uppercase tracking-wider font-semibold"
+                                                style={{ color: 'var(--ss-pine)' }}
+                                            >
                                                 Respuesta:
                                             </span>
-                                            <p className="text-sm text-gray-200 mt-0.5 break-words">
+                                            <p className="text-sm ss-text mt-0.5 break-words">
                                                 {p.respuesta}
                                             </p>
                                         </div>
                                     )}
 
                                     {!p.respuesta && !esDueno && (
-                                        <p className="text-xs text-gray-500 italic">
+                                        <p className="text-xs ss-text-muted italic">
                                             Esperando respuesta...
                                         </p>
                                     )}
@@ -155,13 +163,13 @@ export default function PreguntasRegalo({
                                                 maxLength={500}
                                                 required
                                                 placeholder="Escribe tu respuesta..."
-                                                className="w-full px-3 py-1.5 bg-gray-800 border border-gray-600 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"
+                                                className="ss-input w-full px-3 py-1.5 rounded-lg text-xs resize-none"
                                             />
                                             <div className="flex items-center gap-2">
                                                 <button
                                                     type="submit"
                                                     disabled={guardandoRespId === p._id}
-                                                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+                                                    className="ss-btn-pine px-3 py-1 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
                                                 >
                                                     {guardandoRespId === p._id
                                                         ? 'Guardando...'
@@ -170,7 +178,7 @@ export default function PreguntasRegalo({
                                                 <button
                                                     type="button"
                                                     onClick={() => setRespondiendoId(null)}
-                                                    className="px-2.5 py-1 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-md text-xs cursor-pointer"
+                                                    className="ss-btn-secondary px-2.5 py-1 rounded-lg text-xs cursor-pointer"
                                                 >
                                                     Cancelar
                                                 </button>
@@ -181,7 +189,8 @@ export default function PreguntasRegalo({
                                             <button
                                                 type="button"
                                                 onClick={() => abrirRespuesta(p)}
-                                                className="text-xs text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
+                                                className="text-xs font-semibold underline cursor-pointer"
+                                                style={{ color: 'var(--ss-pine)' }}
                                             >
                                                 {p.respuesta ? 'Editar respuesta' : 'Responder'}
                                             </button>
@@ -194,8 +203,9 @@ export default function PreguntasRegalo({
 
                     {!esDueno &&
                         (preguntas.length >= MAX_PREGUNTAS_POR_REGALO ? (
-                            <p className="text-xs text-gray-400 italic">
-                                Este regalo alcanzó el máximo de {MAX_PREGUNTAS_POR_REGALO} preguntas.
+                            <p className="text-xs ss-text-muted italic">
+                                Este regalo alcanzó el máximo de {MAX_PREGUNTAS_POR_REGALO}{' '}
+                                preguntas.
                             </p>
                         ) : (
                             <form
@@ -209,12 +219,12 @@ export default function PreguntasRegalo({
                                     maxLength={400}
                                     required
                                     placeholder="Pregunta anónima (ej. ¿Qué talla prefieres?)"
-                                    className="flex-1 px-3 py-2 bg-gray-900/80 border border-gray-600 rounded-lg text-xs text-white focus:outline-none focus:border-red-500"
+                                    className="ss-input flex-1 px-3 py-2 rounded-xl text-xs"
                                 />
                                 <button
                                     type="submit"
                                     disabled={enviando}
-                                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 cursor-pointer shrink-0"
+                                    className="ss-btn-primary px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-50 cursor-pointer shrink-0"
                                 >
                                     {enviando ? 'Enviando...' : 'Preguntar'}
                                 </button>

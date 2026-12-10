@@ -5,6 +5,7 @@ import { MAX_REGALOS_POR_USUARIO } from '../utils/constants'
 import RegaloCard from '../components/RegaloCard'
 import PreguntasRegalo from '../components/PreguntasRegalo'
 import { PRIORIDADES, esEnlaceSeguro } from '../utils/prioridades'
+import { PixelStarIcon } from '../components/christmas/PixelIcons'
 
 const INITIAL_FORM = {
     titulo: '',
@@ -145,18 +146,24 @@ export default function MiLista() {
     }
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight">Mi Lista de Deseos ✨</h1>
-                <p className="text-gray-400 mt-1 text-sm">
-                    Agrega los regalos que te gustaría recibir. Para no arruinar la sorpresa, aquí nunca verás si alguien ya apartó alguno.
+                <div className="flex items-center gap-2.5">
+                    <PixelStarIcon className="w-6 h-6" />
+                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight ss-text">
+                        Mi Lista de Deseos
+                    </h1>
+                </div>
+                <p className="ss-text-muted mt-1 text-sm">
+                    Agrega los regalos que te gustaría recibir. Para no arruinar la sorpresa, aquí
+                    nunca verás si alguien ya apartó alguno.
                 </p>
             </div>
 
             {/* Formulario de creación / edición */}
-            <section className="bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg mb-8">
+            <section className="ss-glass rounded-2xl p-6 mb-8">
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-semibold text-white">
+                    <h2 className="font-display text-lg font-bold ss-text">
                         {editandoId
                             ? 'Editar regalo'
                             : `Agregar nuevo regalo (${regalos.length}/${MAX_REGALOS_POR_USUARIO})`}
@@ -165,7 +172,7 @@ export default function MiLista() {
                         <button
                             type="button"
                             onClick={cancelarEdicion}
-                            className="text-xs text-gray-400 hover:text-white underline cursor-pointer"
+                            className="text-xs ss-text-muted hover:underline cursor-pointer"
                         >
                             Cancelar edición
                         </button>
@@ -173,15 +180,13 @@ export default function MiLista() {
                 </div>
 
                 {formError && (
-                    <div className="mb-4 p-3 bg-red-500/10 border border-red-500 text-red-400 text-sm rounded-lg">
-                        {formError}
-                    </div>
+                    <div className="mb-4 p-3 ss-alert-error text-sm rounded-xl">{formError}</div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                            <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                                 Nombre del regalo *
                             </label>
                             <input
@@ -192,19 +197,19 @@ export default function MiLista() {
                                 required
                                 maxLength={150}
                                 placeholder="Ej. Audífonos inalámbricos"
-                                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                            <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                                 Prioridad
                             </label>
                             <select
                                 name="prioridad"
                                 value={form.prioridad}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                             >
                                 {PRIORIDADES.map((p) => (
                                     <option key={p.valor} value={p.valor}>
@@ -216,7 +221,7 @@ export default function MiLista() {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                        <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                             Descripción (talla, color, detalles)
                         </label>
                         <textarea
@@ -226,13 +231,13 @@ export default function MiLista() {
                             rows={2}
                             maxLength={1000}
                             placeholder="Ej. Color negro, talla M..."
-                            className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500 resize-none"
+                            className="ss-input w-full px-4 py-2.5 rounded-xl text-sm resize-none"
                         />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                            <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                                 Enlace (opcional)
                             </label>
                             <input
@@ -242,12 +247,12 @@ export default function MiLista() {
                                 onChange={handleChange}
                                 maxLength={1000}
                                 placeholder="https://tienda.com/producto"
-                                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-gray-300 uppercase mb-1">
+                            <label className="block text-xs font-semibold ss-text-muted uppercase tracking-wider mb-1.5">
                                 Precio aproximado MXN (opcional)
                             </label>
                             <input
@@ -258,7 +263,7 @@ export default function MiLista() {
                                 min="0"
                                 step="any"
                                 placeholder="Ej. 500"
-                                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
+                                className="ss-input w-full px-4 py-2.5 rounded-xl text-sm"
                             />
                         </div>
                     </div>
@@ -268,7 +273,7 @@ export default function MiLista() {
                             <button
                                 type="button"
                                 onClick={cancelarEdicion}
-                                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition cursor-pointer"
+                                className="ss-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"
                             >
                                 Cancelar
                             </button>
@@ -276,7 +281,7 @@ export default function MiLista() {
                         <button
                             type="submit"
                             disabled={guardando || (!editandoId && limiteAlcanzado)}
-                            className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition shadow disabled:opacity-50 cursor-pointer"
+                            className="ss-btn-primary px-6 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 cursor-pointer"
                         >
                             {guardando
                                 ? 'Guardando...'
@@ -292,17 +297,17 @@ export default function MiLista() {
 
             {/* Listado de regalos propios */}
             {loading && (
-                <div className="text-center py-12 text-gray-400">Cargando tu lista...</div>
+                <div className="text-center py-12 ss-text-muted">Cargando tu lista...</div>
             )}
 
             {error && (
-                <div className="p-4 mb-6 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-center text-sm">
+                <div className="p-4 mb-6 ss-alert-error rounded-xl text-center text-sm">
                     {error}
                 </div>
             )}
 
             {!loading && !error && regalos.length === 0 && (
-                <div className="text-center py-16 bg-gray-800/50 border border-gray-700/70 rounded-xl text-gray-400">
+                <div className="text-center py-16 ss-glass-soft rounded-2xl ss-text-muted">
                     Todavía no tienes regalos en tu lista. ¡Agrega tu primer deseo arriba!
                 </div>
             )}
@@ -317,7 +322,7 @@ export default function MiLista() {
                                 <button
                                     type="button"
                                     onClick={() => iniciarEdicion(regalo)}
-                                    className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg text-xs font-semibold transition cursor-pointer"
+                                    className="ss-btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                                 >
                                     Editar
                                 </button>
@@ -328,14 +333,16 @@ export default function MiLista() {
                                             type="button"
                                             disabled={eliminandoId === regalo._id}
                                             onClick={() => handleEliminar(regalo._id)}
-                                            className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+                                            className="ss-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
                                         >
-                                            {eliminandoId === regalo._id ? 'Borrando...' : 'Confirmar'}
+                                            {eliminandoId === regalo._id
+                                                ? 'Borrando...'
+                                                : 'Confirmar'}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setConfirmarEliminarId(null)}
-                                            className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs transition cursor-pointer"
+                                            className="ss-btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
                                         >
                                             No
                                         </button>
@@ -344,7 +351,12 @@ export default function MiLista() {
                                     <button
                                         type="button"
                                         onClick={() => setConfirmarEliminarId(regalo._id)}
-                                        className="px-3 py-1.5 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+                                        className="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
+                                        style={{
+                                            background: 'var(--ss-crimson-soft)',
+                                            color: 'var(--ss-crimson)',
+                                            border: '1px solid var(--ss-danger-border)'
+                                        }}
                                     >
                                         Eliminar
                                     </button>

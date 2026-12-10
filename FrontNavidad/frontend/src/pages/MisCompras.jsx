@@ -4,6 +4,7 @@ import { fetchApi } from '../services/api'
 import { useApi } from '../hooks/useApi'
 import { formatearPrecio } from '../utils/prioridades'
 import RegaloCard from '../components/RegaloCard'
+import { PixelBagIcon, PixelWarningIcon } from '../components/christmas/PixelIcons'
 
 export default function MisCompras() {
     const {
@@ -44,32 +45,43 @@ export default function MisCompras() {
     ).length
 
     return (
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-10">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight">Mis Compras 🛍️</h1>
-                <p className="text-gray-400 mt-1 text-sm">
-                    Aquí puedes llevar el control de los regalos que ya apartaste para tus familiares y tu presupuesto estimado.
+                <div className="flex items-center gap-2.5">
+                    <PixelBagIcon className="w-7 h-7" />
+                    <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight ss-text">
+                        Mis Compras
+                    </h1>
+                </div>
+                <p className="ss-text-muted mt-1 text-sm">
+                    Aquí puedes llevar el control de los regalos que ya apartaste para tus
+                    familiares y tu presupuesto estimado.
                 </p>
             </div>
 
             {!loading && !error && (
                 <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                    <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <div className="ss-glass rounded-2xl p-5">
+                        <span className="text-xs font-semibold uppercase tracking-wider ss-text-muted">
                             Regalos apartados
                         </span>
-                        <p className="text-3xl font-bold text-white mt-1">{compras.length}</p>
+                        <p className="font-display text-3xl font-extrabold ss-text mt-1">
+                            {compras.length}
+                        </p>
                     </div>
 
-                    <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <div className="ss-glass rounded-2xl p-5">
+                        <span className="text-xs font-semibold uppercase tracking-wider ss-text-muted">
                             Presupuesto estimado total
                         </span>
-                        <p className="text-3xl font-bold text-emerald-400 mt-1">
+                        <p
+                            className="font-display text-3xl font-extrabold mt-1"
+                            style={{ color: 'var(--ss-pine)' }}
+                        >
                             {formatearPrecio(totalPresupuesto)}
                         </p>
                         {comprasSinPrecio > 0 && (
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs ss-text-muted mt-1">
                                 * {comprasSinPrecio}{' '}
                                 {comprasSinPrecio === 1
                                     ? 'regalo no tiene precio aproximado'
@@ -81,27 +93,25 @@ export default function MisCompras() {
             )}
 
             {accionError && (
-                <div className="p-4 mb-6 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-sm">
-                    {accionError}
-                </div>
+                <div className="p-4 mb-6 ss-alert-error rounded-xl text-sm">{accionError}</div>
             )}
 
             {loading && (
-                <div className="text-center py-16 text-gray-400">Cargando tus compras...</div>
+                <div className="text-center py-16 ss-text-muted">Cargando tus compras...</div>
             )}
 
             {error && (
-                <div className="p-4 mb-6 bg-red-500/10 border border-red-500 text-red-400 rounded-lg text-center text-sm">
+                <div className="p-4 mb-6 ss-alert-error rounded-xl text-center text-sm">
                     {error}
                 </div>
             )}
 
             {!loading && !error && compras.length === 0 && (
-                <div className="text-center py-16 bg-gray-800/50 border border-gray-700/70 rounded-xl space-y-4">
-                    <p className="text-gray-400">Todavía no has apartado ningún regalo.</p>
+                <div className="text-center py-16 ss-glass-soft rounded-2xl space-y-4">
+                    <p className="ss-text-muted">Todavía no has apartado ningún regalo.</p>
                     <Link
                         to="/familia"
-                        className="inline-block px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition"
+                        className="ss-btn-primary inline-block px-5 py-2.5 rounded-xl text-sm font-bold"
                     >
                         Explorar listas de la familia →
                     </Link>
@@ -124,19 +134,31 @@ export default function MisCompras() {
                         <RegaloCard
                             key={regalo._id}
                             regalo={regalo}
-                            className={`bg-gray-800 rounded-xl p-5 shadow border ${
-                                regalo.archivado ? 'border-amber-500/50' : 'border-gray-700'
+                            className={`ss-glass rounded-2xl p-5 ${
+                                regalo.archivado ? 'ring-1 ring-amber-500/50' : ''
                             }`}
                             extraHeader={
-                                <span className="inline-block text-xs font-semibold text-red-300 bg-red-500/15 border border-red-500/30 px-2.5 py-0.5 rounded-full">
+                                <span
+                                    className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full"
+                                    style={{
+                                        background: 'var(--ss-crimson-soft)',
+                                        color: 'var(--ss-crimson)',
+                                        border: '1px solid var(--ss-danger-border)'
+                                    }}
+                                >
                                     Para: {destinatarioNombre}
                                 </span>
                             }
                             extraContent={
                                 <>
                                     {regalo.archivado && (
-                                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/40 rounded-lg text-xs text-amber-300">
-                                            ⚠️ {destinatarioNombre} quitó este regalo de su lista después de que lo apartaste. Si aún no lo compras, puedes liberarlo.
+                                        <div className="p-2.5 ss-alert-warn rounded-xl text-xs flex items-start gap-2">
+                                            <PixelWarningIcon className="w-4 h-4 mt-0.5 shrink-0" />
+                                            <span>
+                                                {destinatarioNombre} quitó este regalo de su lista
+                                                después de que lo apartaste. Si aún no lo compras,
+                                                puedes liberarlo.
+                                            </span>
                                         </div>
                                     )}
                                     {destinatarioId && (
@@ -144,7 +166,7 @@ export default function MisCompras() {
                                             <Link
                                                 to={`/familia/${destinatarioId}`}
                                                 state={{ memberName: destinatarioNombre }}
-                                                className="text-xs text-gray-400 hover:text-white underline"
+                                                className="text-xs ss-text-muted hover:underline"
                                             >
                                                 Ver lista de {destinatarioNombre}
                                             </Link>
@@ -167,7 +189,7 @@ export default function MisCompras() {
                                             <button
                                                 type="button"
                                                 onClick={() => setConfirmarLiberarId(null)}
-                                                className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs transition cursor-pointer"
+                                                className="ss-btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer"
                                             >
                                                 No
                                             </button>
@@ -176,7 +198,7 @@ export default function MisCompras() {
                                         <button
                                             type="button"
                                             onClick={() => setConfirmarLiberarId(regalo._id)}
-                                            className="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/30 rounded-lg text-xs font-semibold transition cursor-pointer"
+                                            className="ss-alert-warn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer"
                                         >
                                             Liberar regalo
                                         </button>

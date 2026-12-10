@@ -28,8 +28,11 @@ export default function EditorExclusiones({
     }
 
     return (
-        <div className="border-t border-gray-700 pt-4 space-y-3">
-            <h3 className="text-sm font-semibold text-white">
+        <div
+            className="border-t pt-4 space-y-3"
+            style={{ borderColor: 'var(--ss-border)' }}
+        >
+            <h3 className="font-display text-sm font-bold ss-text">
                 Exclusiones (quién NO puede sacar a quién)
             </h3>
 
@@ -37,7 +40,7 @@ export default function EditorExclusiones({
                 <select
                     value={excDe}
                     onChange={(e) => setExcDe(e.target.value)}
-                    className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm text-white"
+                    className="ss-input px-3 py-2 rounded-xl text-sm"
                 >
                     <option value="">Persona A...</option>
                     {miembros.map((m) => (
@@ -50,7 +53,7 @@ export default function EditorExclusiones({
                 <select
                     value={excA}
                     onChange={(e) => setExcA(e.target.value)}
-                    className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm text-white"
+                    className="ss-input px-3 py-2 rounded-xl text-sm"
                 >
                     <option value="">No puede sacar a...</option>
                     {miembros.map((m) => (
@@ -63,13 +66,13 @@ export default function EditorExclusiones({
                 <button
                     type="button"
                     onClick={handleAgregar}
-                    className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-semibold transition cursor-pointer"
+                    className="ss-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer"
                 >
                     + Agregar exclusión
                 </button>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs ss-text-muted cursor-pointer">
                 <input
                     type="checkbox"
                     checked={excMutua}
@@ -90,7 +93,7 @@ export default function EditorExclusiones({
                         return (
                             <li
                                 key={`${ex.de}->${ex.a}`}
-                                className="flex items-center justify-between bg-gray-900/60 border border-gray-700 px-3 py-2 rounded-lg text-xs"
+                                className="flex items-center justify-between ss-glass-soft px-3 py-2 rounded-xl text-xs ss-text"
                             >
                                 <span>
                                     <strong>{nombreDe}</strong> no puede sacar a{' '}
@@ -99,7 +102,8 @@ export default function EditorExclusiones({
                                 <button
                                     type="button"
                                     onClick={() => onQuitar(ex.de, ex.a)}
-                                    className="text-red-400 hover:text-red-300 underline cursor-pointer"
+                                    className="font-semibold underline cursor-pointer"
+                                    style={{ color: 'var(--ss-crimson)' }}
                                 >
                                     Quitar
                                 </button>
