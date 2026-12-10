@@ -24,13 +24,24 @@ export const AuthProvider = ({ children }) => {
         return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
     }, [])
 
+    const aplicarSesion = (data) => {
+        localStorage.setItem('token', data.token)
+        setUser({
+            _id: data._id,
+            name: data.name,
+            email: data.email,
+            esAdmin: Boolean(data.esAdmin),
+            aprobado: Boolean(data.aprobado || data.esAdmin)
+        })
+    }
+
     const login = async (email, password) => {
         const data = await fetchApi('/users/login', {
             method: 'POST',
             body: JSON.stringify({ email, password })
         })
-        localStorage.setItem('token', data.token)
-        setUser({ _id: data._id, name: data.name, email: data.email })
+        aplicarSesion(data)
+        return data
     }
 
     const register = async (name, email, password, codigoFamilia) => {
@@ -38,8 +49,10 @@ export const AuthProvider = ({ children }) => {
             method: 'POST',
             body: JSON.stringify({ name, email, password, codigoFamilia })
         })
-        localStorage.setItem('token', data.token)
-        setUser({ _id: data._id, name: data.name, email: data.email })
+        if (data?.token && !data.pendienteAprobacion) {
+            aplicarSesion(data)
+        }
+        return data
     }
 
     const logout = () => {

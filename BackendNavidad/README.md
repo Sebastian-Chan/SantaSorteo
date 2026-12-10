@@ -31,6 +31,7 @@ API RESTful desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para ge
    JWT_SECRET=genera_un_secreto_hex_de_64_caracteres
    CODIGO_FAMILIA=tu_codigo_familiar_secreto
    FRONTEND_URL=http://localhost:5173
+   ADMIN_EMAIL=admin@ejemplo.com
    ```
    > Si falta `MONGO_DB`, `JWT_SECRET` o `CODIGO_FAMILIA`, el servidor se detiene al arrancar.
 
@@ -43,6 +44,11 @@ API RESTful desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para ge
 - Desarrollo (con `nodemon`):
   ```bash
   npm run server
+  ```
+
+- Pruebas automatizadas:
+  ```bash
+  npm test
   ```
 
 La URL base local es `http://localhost:5000`.
@@ -72,6 +78,18 @@ Todos los endpoints de regalos requieren el header `Authorization: Bearer <TOKEN
 | `DELETE` | `/api/regalos/:id` | Elimina un regalo propio (o lo archiva en silencio si ya fue apartado). |
 | `PUT` | `/api/regalos/:id/comprar` | Aparta atómicamente el regalo de otro familiar. |
 | `PUT` | `/api/regalos/:id/liberar` | Libera un regalo que tú habías apartado (si estaba archivado, lo borra definitivamente). |
+| `POST` | `/api/regalos/:id/preguntas` | Envía una pregunta anónima sobre el regalo de otro familiar (sin exponer `autor`). |
+| `PUT` | `/api/regalos/:id/preguntas/:preguntaId/responder` | Responde una pregunta anónima recibida en un regalo propio. |
+
+### Sorteo de Amigo Secreto (`/api/sorteo`)
+
+| Método | Endpoint | Acceso | Descripción |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/sorteo/estado` | Privado | Estado, presupuesto, fecha y participantes (nunca expone asignaciones). |
+| `GET` | `/api/sorteo/mi-asignacion` | Privado | Devuelve únicamente a quién le tocó regalar al usuario autenticado. |
+| `PUT` | `/api/sorteo/config` | Solo Admin | Configura título, presupuesto, fecha y exclusiones. |
+| `POST` | `/api/sorteo/ejecutar` | Solo Admin | Ejecuta el sorteo respetando exclusiones y sin auto-asignaciones. |
+| `POST` | `/api/sorteo/reiniciar` | Solo Admin | Reinicia el sorteo manteniendo la configuración. |
 
 ## Autor
 

@@ -1,27 +1,16 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { fetchApi } from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useApi } from '../hooks/useApi'
 
 export default function Home() {
     const { user } = useAuth()
     const navigate = useNavigate()
-    const [members, setMembers] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    const { data, loading, error } = useApi('/users/familia', {
+        initialData: [],
+        errorMessage: 'Error al cargar los miembros de la familia'
+    })
 
-    useEffect(() => {
-        fetchApi('/users/familia')
-            .then((data) => {
-                const otrosMiembros = data.filter((member) => member._id !== user?._id)
-                setMembers(otrosMiembros)
-                setLoading(false)
-            })
-            .catch((err) => {
-                setError(err.message || 'Error al cargar los miembros de la familia')
-                setLoading(false)
-            })
-    }, [user?._id])
+    const members = (data || []).filter((member) => member._id !== user?._id)
 
     return (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

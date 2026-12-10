@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import MiLista from './pages/MiLista'
 import ListaFamiliar from './pages/ListaFamiliar'
 import MisCompras from './pages/MisCompras'
+import Sorteo from './pages/Sorteo'
 
 function PantallaCarga() {
     return (
@@ -58,6 +59,7 @@ export default function App() {
                         <Route path="/familia/:userId" element={<ListaFamiliar />} />
                         <Route path="/mi-lista" element={<MiLista />} />
                         <Route path="/mis-compras" element={<MisCompras />} />
+                        <Route path="/sorteo" element={<Sorteo />} />
                     </Route>
 
                     <Route path="*" element={<Navigate to="/familia" replace />} />

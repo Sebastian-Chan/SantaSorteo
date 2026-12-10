@@ -8,7 +8,9 @@ const {
     updateRegalo,
     deleteRegalo,
     comprarRegalo,
-    liberarRegalo
+    liberarRegalo,
+    crearPreguntaAnonima,
+    responderPregunta
 } = require('../controllers/regalosControllers')
 const protect = require('../middleware/authMiddleware')
 
@@ -22,5 +24,8 @@ router.delete('/:id', protect, deleteRegalo)
 
 router.put('/:id/comprar', protect, comprarRegalo)
 router.put('/:id/liberar', protect, liberarRegalo)
+
+router.post('/:id/preguntas', protect, crearPreguntaAnonima)
+router.put('/:id/preguntas/:preguntaId/responder', protect, responderPregunta)
 
 module.exports = router

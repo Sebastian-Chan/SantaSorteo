@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { fetchApi } from '../services/api'
-import {
-    PRIORIDADES,
-    getPrioridadInfo,
-    formatearPrecio,
-    esEnlaceSeguro
-} from '../utils/prioridades'
+import { useApi } from '../hooks/useApi'
+import { MAX_REGALOS_POR_USUARIO } from '../utils/constants'
+import RegaloCard from '../components/RegaloCard'
+import PreguntasRegalo from '../components/PreguntasRegalo'
+import { PRIORIDADES, esEnlaceSeguro } from '../utils/prioridades'
 
 const INITIAL_FORM = {
     titulo: '',
@@ -23,27 +22,24 @@ const ordenarRegalos = (lista) =>
     })
 
 export default function MiLista() {
-    const [regalos, setRegalos] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    const {
+        data: regalosRaw,
+        setData: setRegalos,
+        loading,
+        error,
+        setError
+    } = useApi('/regalos/mios', {
+        initialData: [],
+        errorMessage: 'Error al cargar tu lista de deseos'
+    })
+    const regalos = ordenarRegalos(regalosRaw || [])
+    const limiteAlcanzado = regalos.length >= MAX_REGALOS_POR_USUARIO
     const [form, setForm] = useState(INITIAL_FORM)
     const [editandoId, setEditandoId] = useState(null)
     const [guardando, setGuardando] = useState(false)
     const [formError, setFormError] = useState('')
     const [confirmarEliminarId, setConfirmarEliminarId] = useState(null)
     const [eliminandoId, setEliminandoId] = useState(null)
-
-    useEffect(() => {
-        fetchApi('/regalos/mios')
-            .then((data) => {
-                setRegalos(ordenarRegalos(data))
-                setLoading(false)
-            })
-            .catch((err) => {
-                setError(err.message || 'Error al cargar tu lista de deseos')
-                setLoading(false)
-            })
-    }, [])
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -161,7 +157,9 @@ export default function MiLista() {
             <section className="bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg mb-8">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-white">
-                        {editandoId ? 'Editar regalo' : 'Agregar nuevo regalo'}
+                        {editandoId
+                            ? 'Editar regalo'
+                            : `Agregar nuevo regalo (${regalos.length}/${MAX_REGALOS_POR_USUARIO})`}
                     </h2>
                     {editandoId && (
                         <button
@@ -277,14 +275,16 @@ export default function MiLista() {
                         )}
                         <button
                             type="submit"
-                            disabled={guardando}
+                            disabled={guardando || (!editandoId && limiteAlcanzado)}
                             className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition shadow disabled:opacity-50 cursor-pointer"
                         >
                             {guardando
                                 ? 'Guardando...'
                                 : editandoId
                                   ? 'Guardar cambios'
-                                  : 'Agregar a mi lista'}
+                                  : limiteAlcanzado
+                                    ? `Límite alcanzado (${MAX_REGALOS_POR_USUARIO})`
+                                    : 'Agregar a mi lista'}
                         </button>
                     </div>
                 </form>
@@ -308,51 +308,11 @@ export default function MiLista() {
             )}
 
             <div className="space-y-4">
-                {regalos.map((regalo) => {
-                    const prioridadInfo = getPrioridadInfo(regalo.prioridad)
-                    const precioFormateado = formatearPrecio(regalo.precioAprox)
-                    const tieneEnlaceSeguro = esEnlaceSeguro(regalo.enlace)
-
-                    return (
-                        <article
-                            key={regalo._id}
-                            className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4"
-                        >
-                            <div className="space-y-2 min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="text-lg font-semibold text-white break-words">
-                                        {regalo.titulo}
-                                    </h3>
-                                    <span
-                                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${prioridadInfo.badgeClass}`}
-                                    >
-                                        {prioridadInfo.etiqueta}
-                                    </span>
-                                    {precioFormateado && (
-                                        <span className="text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                                            ~ {precioFormateado}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {regalo.descripcion && (
-                                    <p className="text-sm text-gray-300 whitespace-pre-line break-words">
-                                        {regalo.descripcion}
-                                    </p>
-                                )}
-
-                                {tieneEnlaceSeguro && (
-                                    <a
-                                        href={regalo.enlace}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-block text-xs text-red-400 hover:text-red-300 underline"
-                                    >
-                                        Ver enlace de referencia ↗
-                                    </a>
-                                )}
-                            </div>
-
+                {regalos.map((regalo) => (
+                    <RegaloCard
+                        key={regalo._id}
+                        regalo={regalo}
+                        acciones={
                             <div className="flex items-center gap-2 shrink-0">
                                 <button
                                     type="button"
@@ -390,9 +350,25 @@ export default function MiLista() {
                                     </button>
                                 )}
                             </div>
-                        </article>
-                    )
-                })}
+                        }
+                        footer={
+                            <PreguntasRegalo
+                                regaloId={regalo._id}
+                                preguntas={regalo.preguntas || []}
+                                esDueno
+                                onPreguntasChange={(nuevasPreguntas) =>
+                                    setRegalos((prev) =>
+                                        prev.map((item) =>
+                                            item._id === regalo._id
+                                                ? { ...item, preguntas: nuevasPreguntas }
+                                                : item
+                                        )
+                                    )
+                                }
+                            />
+                        }
+                    />
+                ))}
             </div>
         </main>
     )

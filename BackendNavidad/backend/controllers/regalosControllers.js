@@ -1,65 +1,29 @@
-const mongoose = require('mongoose')
-const asyncHandler = require('express-async-handler')
 const Regalo = require('../models/regalosModel')
+const HttpError = require('../utils/HttpError')
+const {
+    validarObjectId,
+    validarTextoRequerido,
+    validarTextoOpcional,
+    validarEnlace,
+    validarMontoOpcional,
+    validarPrioridad
+} = require('../utils/validators')
+const {
+    MAX_REGALOS_POR_USUARIO,
+    MAX_PREGUNTAS_POR_REGALO,
+    MAX_LONGITUD_TITULO_REGALO,
+    MAX_LONGITUD_DESCRIPCION,
+    MAX_LONGITUD_PREGUNTA,
+    MAX_LONGITUD_RESPUESTA
+} = require('../utils/constants')
 
-const PRIORIDADES_VALIDAS = [1, 2, 3, 4] // 1: Bajo, 2: Medio, 3: Alto, 4: ¡Lo necesito ya!
-
-const validarObjectId = (id, res) => {
-    if (!mongoose.isValidObjectId(id)) {
-        res.status(400)
-        throw new Error('El identificador proporcionado no es válido')
-    }
-}
-
-const validarEnlace = (enlace, res) => {
-    if (enlace === undefined || enlace === null || enlace === '') {
-        return ''
-    }
-
-    if (typeof enlace !== 'string') {
-        res.status(400)
-        throw new Error('El enlace debe ser una cadena de texto válida')
-    }
-
-    const limpio = enlace.trim()
-    if (!limpio) {
-        return ''
-    }
-
-    try {
-        const parsed = new URL(limpio)
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-            throw new Error('Protocolo no permitido')
-        }
-        return limpio
-    } catch {
-        res.status(400)
-        throw new Error('El enlace debe ser una URL válida que comience con http:// o https://')
-    }
-}
-
-const validarPrecio = (precioAprox, res) => {
-    if (precioAprox === null || precioAprox === '') {
-        return null
-    }
-
-    const numero = Number(precioAprox)
-    if (!Number.isFinite(numero) || numero < 0) {
-        res.status(400)
-        throw new Error('El precio aproximado debe ser un número mayor o igual a 0')
-    }
-
-    return numero
-}
-
-const validarPrioridad = (prioridad, res) => {
-    const valor = Number(prioridad)
-    if (!Number.isInteger(valor) || !PRIORIDADES_VALIDAS.includes(valor)) {
-        res.status(400)
-        throw new Error('La prioridad debe ser un número entero entre 1 (Bajo) y 4 (¡Lo necesito ya!)')
-    }
-    return valor
-}
+const formatearPreguntaAnonima = (pregunta) => ({
+    _id: pregunta._id,
+    texto: pregunta.texto,
+    respuesta: pregunta.respuesta,
+    creadaEn: pregunta.creadaEn,
+    respondidaEn: pregunta.respondidaEn
+})
 
 const formatearRegaloPropio = (regalo) => ({
     _id: regalo._id,
@@ -69,38 +33,50 @@ const formatearRegaloPropio = (regalo) => ({
     enlace: regalo.enlace,
     precioAprox: regalo.precioAprox,
     prioridad: regalo.prioridad,
+    preguntas: (regalo.preguntas || []).map(formatearPreguntaAnonima),
     createdAt: regalo.createdAt,
     updatedAt: regalo.updatedAt
 })
 
-// @desc    Obtener mi propia lista de regalos (NUNCA devuelve compradoPor)
-// @route   GET /api/regalos/mios
-const getMisRegalos = asyncHandler(async (req, res) => {
-    const regalos = await Regalo.find({
-        user: req.user.id,
+const consultarMisRegalos = (userId) =>
+    Regalo.find({
+        user: userId,
         archivado: false
     })
         .select('-compradoPor -archivado')
         .sort({ prioridad: -1, createdAt: -1 })
 
+const obtenerRegaloActivo = async (id) => {
+    validarObjectId(id)
+    const regalo = await Regalo.findById(id)
+    if (!regalo || regalo.archivado) {
+        throw new HttpError(404, 'El regalo especificado no se encuentra')
+    }
+    return regalo
+}
+
+const exigirDueno = (regalo, userId, mensaje = 'No tienes permiso para modificar este regalo') => {
+    if (!regalo.user.equals(userId)) {
+        throw new HttpError(403, mensaje)
+    }
+}
+
+// @desc    Obtener mi propia lista de regalos (NUNCA devuelve compradoPor)
+// @route   GET /api/regalos/mios
+const getMisRegalos = async (req, res) => {
+    const regalos = await consultarMisRegalos(req.user.id)
     res.status(200).json(regalos)
-})
+}
 
 // @desc    Obtener la lista de un familiar (incluye quién compró cada regalo)
 // @route   GET /api/regalos/usuario/:userId
-const getRegalosUsuario = asyncHandler(async (req, res) => {
+const getRegalosUsuario = async (req, res) => {
     const { userId } = req.params
-    validarObjectId(userId, res)
+    validarObjectId(userId)
 
     // Doble candado anti-spoiler (inmune a mayúsculas/minúsculas usando ObjectId.equals)
     if (req.user._id.equals(userId)) {
-        const misRegalos = await Regalo.find({
-            user: req.user.id,
-            archivado: false
-        })
-            .select('-compradoPor -archivado')
-            .sort({ prioridad: -1, createdAt: -1 })
-
+        const misRegalos = await consultarMisRegalos(req.user.id)
         return res.status(200).json(misRegalos)
     }
 
@@ -113,11 +89,11 @@ const getRegalosUsuario = asyncHandler(async (req, res) => {
         .sort({ prioridad: -1, createdAt: -1 })
 
     res.status(200).json(regalos)
-})
+}
 
 // @desc    Obtener los regalos que el usuario logeado ya apartó/compró para otros
 // @route   GET /api/regalos/mis-compras
-const getMisCompras = asyncHandler(async (req, res) => {
+const getMisCompras = async (req, res) => {
     const compras = await Regalo.find({
         compradoPor: req.user.id
     })
@@ -125,107 +101,100 @@ const getMisCompras = asyncHandler(async (req, res) => {
         .sort({ updatedAt: -1 })
 
     res.status(200).json(compras)
-})
+}
 
 // @desc    Agregar un regalo a mi lista
 // @route   POST /api/regalos
-const createRegalo = asyncHandler(async (req, res) => {
-    const { titulo, descripcion, enlace, precioAprox, prioridad } = req.body
+const createRegalo = async (req, res) => {
+    const { titulo, descripcion, enlace, precioAprox, prioridad } = req.body || {}
 
-    if (typeof titulo !== 'string' || !titulo.trim()) {
-        res.status(400)
-        throw new Error('Por favor teclea el nombre del regalo')
+    const tituloValido = validarTextoRequerido(
+        titulo,
+        'Por favor teclea el nombre del regalo',
+        MAX_LONGITUD_TITULO_REGALO,
+        'El título'
+    )
+    const descripcionValida = validarTextoOpcional(
+        descripcion,
+        'La descripción',
+        MAX_LONGITUD_DESCRIPCION
+    )
+    const enlaceValido = validarEnlace(enlace)
+    const precioValido =
+        precioAprox !== undefined ? validarMontoOpcional(precioAprox, 'El precio aproximado') : null
+    const prioridadValida = prioridad !== undefined ? validarPrioridad(prioridad) : 2
+
+    const totalActivos = await Regalo.countDocuments({
+        user: req.user.id,
+        archivado: false
+    })
+
+    if (totalActivos >= MAX_REGALOS_POR_USUARIO) {
+        throw new HttpError(
+            400,
+            `Has alcanzado el límite máximo de ${MAX_REGALOS_POR_USUARIO} regalos en tu lista`
+        )
     }
-
-    if (descripcion !== undefined && typeof descripcion !== 'string') {
-        res.status(400)
-        throw new Error('La descripción debe ser texto')
-    }
-
-    const enlaceValido = validarEnlace(enlace, res)
-    const precioValido = precioAprox !== undefined ? validarPrecio(precioAprox, res) : null
-    const prioridadValida = prioridad !== undefined ? validarPrioridad(prioridad, res) : 2
 
     const regalo = await Regalo.create({
         user: req.user.id,
-        titulo: titulo.trim(),
-        descripcion: descripcion ? descripcion.trim() : '',
+        titulo: tituloValido,
+        descripcion: descripcionValida,
         enlace: enlaceValido,
         precioAprox: precioValido,
         prioridad: prioridadValida
     })
 
     res.status(201).json(formatearRegaloPropio(regalo))
-})
+}
 
 // @desc    Editar un regalo de mi lista
 // @route   PUT /api/regalos/:id
-const updateRegalo = asyncHandler(async (req, res) => {
-    validarObjectId(req.params.id, res)
+const updateRegalo = async (req, res) => {
+    const regalo = await obtenerRegaloActivo(req.params.id)
+    exigirDueno(regalo, req.user._id)
 
-    const regalo = await Regalo.findById(req.params.id)
-
-    if (!regalo || regalo.archivado) {
-        res.status(404)
-        throw new Error('El regalo especificado no se encuentra')
-    }
-
-    if (!regalo.user.equals(req.user._id)) {
-        res.status(401)
-        throw new Error('Acceso no autorizado')
-    }
-
-    const { titulo, descripcion, enlace, precioAprox, prioridad } = req.body
+    const { titulo, descripcion, enlace, precioAprox, prioridad } = req.body || {}
 
     if (titulo !== undefined) {
-        if (typeof titulo !== 'string' || !titulo.trim()) {
-            res.status(400)
-            throw new Error('El nombre del regalo no puede estar vacío')
-        }
-        regalo.titulo = titulo.trim()
+        regalo.titulo = validarTextoRequerido(
+            titulo,
+            'El nombre del regalo no puede estar vacío',
+            MAX_LONGITUD_TITULO_REGALO,
+            'El título'
+        )
     }
 
     if (descripcion !== undefined) {
-        if (typeof descripcion !== 'string') {
-            res.status(400)
-            throw new Error('La descripción debe ser texto')
-        }
-        regalo.descripcion = descripcion.trim()
+        regalo.descripcion = validarTextoOpcional(
+            descripcion,
+            'La descripción',
+            MAX_LONGITUD_DESCRIPCION
+        )
     }
 
     if (enlace !== undefined) {
-        regalo.enlace = validarEnlace(enlace, res)
+        regalo.enlace = validarEnlace(enlace)
     }
 
     if (precioAprox !== undefined) {
-        regalo.precioAprox = validarPrecio(precioAprox, res)
+        regalo.precioAprox = validarMontoOpcional(precioAprox, 'El precio aproximado')
     }
 
     if (prioridad !== undefined) {
-        regalo.prioridad = validarPrioridad(prioridad, res)
+        regalo.prioridad = validarPrioridad(prioridad)
     }
 
     const regaloUpdated = await regalo.save()
 
     res.status(200).json(formatearRegaloPropio(regaloUpdated))
-})
+}
 
 // @desc    Eliminar un regalo de mi lista (borrado lógico si ya lo compraron)
 // @route   DELETE /api/regalos/:id
-const deleteRegalo = asyncHandler(async (req, res) => {
-    validarObjectId(req.params.id, res)
-
-    const regalo = await Regalo.findById(req.params.id)
-
-    if (!regalo || regalo.archivado) {
-        res.status(404)
-        throw new Error('El regalo especificado no se encuentra')
-    }
-
-    if (!regalo.user.equals(req.user._id)) {
-        res.status(401)
-        throw new Error('Acceso no autorizado')
-    }
+const deleteRegalo = async (req, res) => {
+    const regalo = await obtenerRegaloActivo(req.params.id)
+    exigirDueno(regalo, req.user._id)
 
     if (regalo.compradoPor) {
         // Si un familiar ya lo compró, lo archivamos en silencio para no arruinar la sorpresa
@@ -236,12 +205,12 @@ const deleteRegalo = asyncHandler(async (req, res) => {
     }
 
     res.status(200).json({ id: req.params.id })
-})
+}
 
 // @desc    Marcar como comprado el regalo de otro familiar (operación atómica)
 // @route   PUT /api/regalos/:id/comprar
-const comprarRegalo = asyncHandler(async (req, res) => {
-    validarObjectId(req.params.id, res)
+const comprarRegalo = async (req, res) => {
+    validarObjectId(req.params.id)
 
     const regalo = await Regalo.findOneAndUpdate(
         {
@@ -259,17 +228,19 @@ const comprarRegalo = asyncHandler(async (req, res) => {
         .populate('compradoPor', 'name')
 
     if (!regalo) {
-        res.status(400)
-        throw new Error('No se pudo apartar: el regalo no existe, es tuyo o alguien más ya lo compró')
+        throw new HttpError(
+            400,
+            'No se pudo apartar: el regalo no existe, es tuyo o alguien más ya lo compró'
+        )
     }
 
     res.status(200).json(regalo)
-})
+}
 
 // @desc    Cancelar la compra de un regalo que yo mismo había marcado
 // @route   PUT /api/regalos/:id/liberar
-const liberarRegalo = asyncHandler(async (req, res) => {
-    validarObjectId(req.params.id, res)
+const liberarRegalo = async (req, res) => {
+    validarObjectId(req.params.id)
 
     const regalo = await Regalo.findOneAndUpdate(
         {
@@ -283,8 +254,7 @@ const liberarRegalo = asyncHandler(async (req, res) => {
     )
 
     if (!regalo) {
-        res.status(400)
-        throw new Error('No puedes liberar este regalo porque no está apartado por ti')
+        throw new HttpError(400, 'No puedes liberar este regalo porque no está apartado por ti')
     }
 
     // Si el dueño ya lo había borrado (archivado), lo eliminamos definitivamente para no dejar huérfanos
@@ -298,7 +268,68 @@ const liberarRegalo = asyncHandler(async (req, res) => {
     }
 
     res.status(200).json(regalo)
-})
+}
+
+// @desc    Hacer una pregunta anónima sobre el regalo de otro familiar
+// @route   POST /api/regalos/:id/preguntas
+const crearPreguntaAnonima = async (req, res) => {
+    const textoValido = validarTextoRequerido(
+        req.body?.texto,
+        'Por favor escribe tu pregunta',
+        MAX_LONGITUD_PREGUNTA,
+        'La pregunta'
+    )
+
+    const regalo = await obtenerRegaloActivo(req.params.id)
+
+    if (regalo.user.equals(req.user._id)) {
+        throw new HttpError(400, 'No puedes hacer preguntas anónimas en tu propio regalo')
+    }
+
+    if ((regalo.preguntas || []).length >= MAX_PREGUNTAS_POR_REGALO) {
+        throw new HttpError(
+            400,
+            `Este regalo ya alcanzó el máximo de ${MAX_PREGUNTAS_POR_REGALO} preguntas`
+        )
+    }
+
+    regalo.preguntas.push({
+        texto: textoValido,
+        autor: req.user._id
+    })
+
+    await regalo.save()
+    const nuevaPregunta = regalo.preguntas[regalo.preguntas.length - 1]
+
+    res.status(201).json(formatearPreguntaAnonima(nuevaPregunta))
+}
+
+// @desc    Responder una pregunta anónima en un regalo propio
+// @route   PUT /api/regalos/:id/preguntas/:preguntaId/responder
+const responderPregunta = async (req, res) => {
+    validarObjectId(req.params.preguntaId)
+
+    const respuestaValida = validarTextoRequerido(
+        req.body?.respuesta,
+        'Por favor escribe una respuesta',
+        MAX_LONGITUD_RESPUESTA,
+        'La respuesta'
+    )
+
+    const regalo = await obtenerRegaloActivo(req.params.id)
+    exigirDueno(regalo, req.user._id, 'Solo el dueño del regalo puede responder preguntas')
+
+    const pregunta = regalo.preguntas.id(req.params.preguntaId)
+    if (!pregunta) {
+        throw new HttpError(404, 'La pregunta especificada no se encuentra')
+    }
+
+    pregunta.respuesta = respuestaValida
+    pregunta.respondidaEn = new Date()
+    await regalo.save()
+
+    res.status(200).json(formatearPreguntaAnonima(pregunta))
+}
 
 module.exports = {
     getMisRegalos,
@@ -308,5 +339,7 @@ module.exports = {
     updateRegalo,
     deleteRegalo,
     comprarRegalo,
-    liberarRegalo
+    liberarRegalo,
+    crearPreguntaAnonima,
+    responderPregunta
 }

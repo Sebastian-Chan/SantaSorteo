@@ -1,41 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchApi } from '../services/api'
-import {
-    getPrioridadInfo,
-    formatearPrecio,
-    esEnlaceSeguro
-} from '../utils/prioridades'
+import { useApi } from '../hooks/useApi'
+import { formatearPrecio } from '../utils/prioridades'
+import RegaloCard from '../components/RegaloCard'
 
 export default function MisCompras() {
-    const [compras, setCompras] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
+    const {
+        data: compras,
+        setData: setCompras,
+        loading,
+        error
+    } = useApi('/regalos/mis-compras', {
+        initialData: [],
+        errorMessage: 'No se pudieron cargar tus compras'
+    })
+
     const [accionError, setAccionError] = useState('')
     const [liberandoId, setLiberandoId] = useState(null)
     const [confirmarLiberarId, setConfirmarLiberarId] = useState(null)
-
-    useEffect(() => {
-        let activo = true
-
-        fetchApi('/regalos/mis-compras')
-            .then((data) => {
-                if (!activo) return
-                setCompras(data)
-                setError('')
-            })
-            .catch((err) => {
-                if (!activo) return
-                setError(err.message || 'No se pudieron cargar tus compras')
-            })
-            .finally(() => {
-                if (activo) setLoading(false)
-            })
-
-        return () => {
-            activo = false
-        }
-    }, [])
 
     const handleLiberar = async (regaloId) => {
         setAccionError('')
@@ -69,7 +52,6 @@ export default function MisCompras() {
                 </p>
             </div>
 
-            {/* Tarjetas de resumen */}
             {!loading && !error && (
                 <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                     <div className="bg-gray-800 border border-gray-700 rounded-xl p-5 shadow">
@@ -128,9 +110,6 @@ export default function MisCompras() {
 
             <div className="space-y-4">
                 {compras.map((regalo) => {
-                    const prioridadInfo = getPrioridadInfo(regalo.prioridad)
-                    const precioFormateado = formatearPrecio(regalo.precioAprox)
-                    const tieneEnlaceSeguro = esEnlaceSeguro(regalo.enlace)
                     const destinatarioId =
                         regalo.user && typeof regalo.user === 'object'
                             ? regalo.user._id
@@ -142,99 +121,69 @@ export default function MisCompras() {
                     const estaLiberando = liberandoId === regalo._id
 
                     return (
-                        <article
+                        <RegaloCard
                             key={regalo._id}
-                            className={`bg-gray-800 rounded-xl p-5 shadow border flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 ${
+                            regalo={regalo}
+                            className={`bg-gray-800 rounded-xl p-5 shadow border ${
                                 regalo.archivado ? 'border-amber-500/50' : 'border-gray-700'
                             }`}
-                        >
-                            <div className="space-y-2 min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-xs font-semibold text-red-300 bg-red-500/15 border border-red-500/30 px-2.5 py-0.5 rounded-full">
-                                        Para: {destinatarioNombre}
-                                    </span>
-                                    <span
-                                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${prioridadInfo.badgeClass}`}
-                                    >
-                                        {prioridadInfo.etiqueta}
-                                    </span>
-                                    {precioFormateado && (
-                                        <span className="text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                                            ~ {precioFormateado}
-                                        </span>
+                            extraHeader={
+                                <span className="inline-block text-xs font-semibold text-red-300 bg-red-500/15 border border-red-500/30 px-2.5 py-0.5 rounded-full">
+                                    Para: {destinatarioNombre}
+                                </span>
+                            }
+                            extraContent={
+                                <>
+                                    {regalo.archivado && (
+                                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/40 rounded-lg text-xs text-amber-300">
+                                            ⚠️ {destinatarioNombre} quitó este regalo de su lista después de que lo apartaste. Si aún no lo compras, puedes liberarlo.
+                                        </div>
                                     )}
-                                </div>
-
-                                <h3 className="text-lg font-semibold text-white break-words">
-                                    {regalo.titulo}
-                                </h3>
-
-                                {regalo.archivado && (
-                                    <div className="p-2.5 bg-amber-500/10 border border-amber-500/40 rounded-lg text-xs text-amber-300">
-                                        ⚠️ {destinatarioNombre} quitó este regalo de su lista después de que lo apartaste. Si aún no lo compras, puedes liberarlo.
-                                    </div>
-                                )}
-
-                                {regalo.descripcion && (
-                                    <p className="text-sm text-gray-300 whitespace-pre-line break-words">
-                                        {regalo.descripcion}
-                                    </p>
-                                )}
-
-                                <div className="flex flex-wrap items-center gap-4 pt-1">
-                                    {tieneEnlaceSeguro && (
-                                        <a
-                                            href={regalo.enlace}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs text-red-400 hover:text-red-300 underline"
-                                        >
-                                            Ver enlace de referencia ↗
-                                        </a>
-                                    )}
-
                                     {destinatarioId && (
-                                        <Link
-                                            to={`/familia/${destinatarioId}`}
-                                            state={{ memberName: destinatarioNombre }}
-                                            className="text-xs text-gray-400 hover:text-white underline"
+                                        <div>
+                                            <Link
+                                                to={`/familia/${destinatarioId}`}
+                                                state={{ memberName: destinatarioNombre }}
+                                                className="text-xs text-gray-400 hover:text-white underline"
+                                            >
+                                                Ver lista de {destinatarioNombre}
+                                            </Link>
+                                        </div>
+                                    )}
+                                </>
+                            }
+                            acciones={
+                                <div className="flex items-center gap-2 shrink-0">
+                                    {confirmarLiberarId === regalo._id ? (
+                                        <div className="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                disabled={estaLiberando}
+                                                onClick={() => handleLiberar(regalo._id)}
+                                                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
+                                            >
+                                                {estaLiberando ? 'Liberando...' : 'Confirmar'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setConfirmarLiberarId(null)}
+                                                className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs transition cursor-pointer"
+                                            >
+                                                No
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmarLiberarId(regalo._id)}
+                                            className="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/30 rounded-lg text-xs font-semibold transition cursor-pointer"
                                         >
-                                            Ver lista de {destinatarioNombre}
-                                        </Link>
+                                            Liberar regalo
+                                        </button>
                                     )}
                                 </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 shrink-0">
-                                {confirmarLiberarId === regalo._id ? (
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            disabled={estaLiberando}
-                                            onClick={() => handleLiberar(regalo._id)}
-                                            className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
-                                        >
-                                            {estaLiberando ? 'Liberando...' : 'Confirmar'}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmarLiberarId(null)}
-                                            className="px-2.5 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 rounded-lg text-xs transition cursor-pointer"
-                                        >
-                                            No
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => setConfirmarLiberarId(regalo._id)}
-                                        className="px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white border border-amber-500/30 rounded-lg text-xs font-semibold transition cursor-pointer"
-                                    >
-                                        Liberar regalo
-                                    </button>
-                                )}
-                            </div>
-                        </article>
+                            }
+                        />
                     )
                 })}
             </div>

@@ -1,33 +1,39 @@
 const jwt = require('jsonwebtoken')
-const asyncHandler = require('express-async-handler')
 const User = require('../models/usersModel')
+const HttpError = require('../utils/HttpError')
+const { JWT_ALGORITHM } = require('../utils/constants')
 
-const protect = asyncHandler(async (req, res, next) => {
-    let token
-
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-        try {
-            token = req.headers.authorization.split(' ')[1]
-            const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-            req.user = await User.findById(decoded.id_usuario).select('-password')
-
-            if (!req.user) {
-                res.status(401)
-                throw new Error('Acceso no autorizado, usuario no encontrado')
-            }
-
-            next()
-        } catch (error) {
-            res.status(401)
-            throw new Error('Acceso no autorizado, token inválido')
-        }
+const protect = async (req, res, next) => {
+    const authHeader = req.headers.authorization
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw new HttpError(401, 'Acceso no autorizado, no proporcionaste un token')
     }
 
+    const token = authHeader.slice(7).trim()
     if (!token) {
-        res.status(401)
-        throw new Error('Acceso no autorizado, no proporcionaste un token')
+        throw new HttpError(401, 'Acceso no autorizado, no proporcionaste un token')
     }
-})
+
+    let decoded
+    try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET, {
+            algorithms: [JWT_ALGORITHM]
+        })
+    } catch {
+        throw new HttpError(401, 'Acceso no autorizado, token inválido')
+    }
+
+    const user = await User.findById(decoded.id_usuario).select('-password')
+    if (!user) {
+        throw new HttpError(401, 'Acceso no autorizado, usuario no encontrado')
+    }
+
+    if (!user.aprobado && !user.esAdmin) {
+        throw new HttpError(403, 'Tu cuenta está pendiente de aprobación por el administrador')
+    }
+
+    req.user = user
+    next()
+}
 
 module.exports = protect

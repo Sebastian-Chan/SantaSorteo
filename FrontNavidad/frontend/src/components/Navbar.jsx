@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext'
 const NAV_ITEMS = [
     { to: '/familia', label: 'Familia' },
     { to: '/mi-lista', label: 'Mi Lista' },
-    { to: '/mis-compras', label: 'Mis Compras' }
+    { to: '/mis-compras', label: 'Mis Compras' },
+    { to: '/sorteo', label: 'Sorteo' }
 ]
 
 export default function Navbar() {
