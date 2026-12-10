@@ -2,7 +2,7 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "Mi primer Backend",
-  "main": "index.js",
+  "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
     "server": "nodemon backend/server.js"
@@ -11,12 +11,13 @@
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "colores": "^1.0.1",
     "colors": "^1.4.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "express-async-handler": "^1.2.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.10.4"
   },

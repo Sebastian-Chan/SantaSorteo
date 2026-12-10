@@ -1,144 +1,78 @@
-# API REST de Tareas con Autenticación JWT
+# SantaSorteo — API REST de Lista de Regalos Navideña
 
-## Descripción del Proyecto
+API RESTful desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para gestionar listas de deseos familiares con autenticación JWT, protección anti-spoiler y apartado atómico de regalos.
 
-Esta aplicación es una API RESTful desarrollada con Node.js, Express y MongoDB (Mongoose) diseñada para gestionar listas de tareas con control de acceso por usuario. 
+## Características principales
 
-El sistema implementa autenticación mediante tokens JWT (JSON Web Tokens) y almacenamiento seguro de contraseñas utilizando bcrypt. Cada usuario registrado puede crear, consultar, actualizar y eliminar sus propias tareas de manera aislada, impidiendo que terceros visualicen o alteren información que no les pertenezca. Adicionalmente, cuenta con un middleware centralizado para el manejo de excepciones y validaciones de datos.
+- **Acceso familiar protegido (*fail-closed*):** el registro exige `CODIGO_FAMILIA`, validación de datos y contraseña mínima de 5 caracteres hasheada con `bcrypt`.
+- **Seguridad:** cabeceras HTTP con `helmet`, CORS restringido a `FRONTEND_URL`, límite de payload (`100kb`) y rate limiting en login/registro (`10` intentos cada `15` minutos por IP).
+- **Regla anti-spoiler:** al consultar tu propia lista (`GET /api/regalos/mios` o `GET /api/regalos/usuario/:userId` con tu propio ID), los campos `compradoPor` y `archivado` nunca se devuelven.
+- **Borrado lógico silencioso:** si eliminas un regalo que otro familiar ya apartó, el regalo se archiva en silencio (`archivado: true`) para no arruinar la sorpresa ni borrar el registro de compra del familiar. Si luego el comprador lo libera, se elimina definitivamente.
+- **Apartado atómico:** evita condiciones de carrera si dos familiares intentan apartar el mismo regalo al mismo tiempo, e impide apartar regalos propios.
+- **Escala de prioridades (`1`–`4`):**
+  - `1`: Bajo
+  - `2`: Medio *(por defecto)*
+  - `3`: Alto
+  - `4`: ¡Lo necesito ya!
 
 ## Instalación
 
-1. Clonar el repositorio o descargar el código fuente:
+1. Instalar dependencias desde `BackendNavidad/`:
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
-   cd backend
-   ```
-
-2. Instalar las dependencias del proyecto:
-   ```bash
+   cd BackendNavidad
    npm install
    ```
 
-3. Crear un archivo llamado `.env` en la raíz del proyecto y definir las siguientes variables de entorno:
+2. Copiar `.env.example` a `.env` en `BackendNavidad/.env` y configurar las variables obligatorias:
    ```env
-   PORT=5000
    NODE_ENV=development
-   MONGO_DB=mongodb+srv://<usuario>:<password>@cluster.mongodb.net/<nombre_bd>?retryWrites=true&w=majority
-   JWT_SECRET=tu_palabra_secreta_jwt
+   PORT=5000
+   MONGO_DB=mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/<nombre_bd>?retryWrites=true&w=majority
+   JWT_SECRET=genera_un_secreto_hex_de_64_caracteres
+   CODIGO_FAMILIA=tu_codigo_familiar_secreto
+   FRONTEND_URL=http://localhost:5173
    ```
+   > Si falta `MONGO_DB`, `JWT_SECRET` o `CODIGO_FAMILIA`, el servidor se detiene al arrancar.
 
 ## Ejecución
 
-Para iniciar el servidor en modo normal:
-```bash
-npm start
-```
+- Producción / normal:
+  ```bash
+  npm start
+  ```
+- Desarrollo (con `nodemon`):
+  ```bash
+  npm run server
+  ```
 
-En caso de contar con `nodemon` configurado para desarrollo:
-```bash
-npm run dev
-```
+La URL base local es `http://localhost:5000`.
 
-Una vez ejecutado, el servidor se iniciará en el puerto configurado (por defecto `5000`) y establecerá la conexión con la base de datos MongoDB.
-
-## Lista de Endpoints
-
-La URL base para las peticiones locales es `http://localhost:5000`.
+## Endpoints
 
 ### Usuarios (`/api/users`)
 
 | Método | Endpoint | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/users/register` | Público | Registra un usuario nuevo en el sistema. |
-| POST | `/api/users/login` | Público | Autentica las credenciales y devuelve un token JWT. |
-| GET | `/api/users/data` | Privado | Obtiene la información del usuario autenticado. |
+| `POST` | `/api/users/register` | Público *(rate-limited)* | Registra un nuevo familiar validando `codigoFamilia` y contraseña (`>= 5` caracteres). |
+| `POST` | `/api/users/login` | Público *(rate-limited)* | Autentica credenciales y devuelve token JWT. |
+| `GET` | `/api/users/data` | Privado (Bearer JWT) | Devuelve los datos del usuario autenticado. |
+| `GET` | `/api/users/familia` | Privado (Bearer JWT) | Lista los miembros registrados (`_id`, `name`, `createdAt`). |
 
-#### Detalles y Ejemplos de Petición
+### Regalos (`/api/regalos`)
 
-* **POST /api/users/register**
-  * Body (JSON):
-    ```json
-    {
-      "name": "Juan Pérez",
-      "email": "juan@example.com",
-      "password": "password123"
-    }
-    ```
+Todos los endpoints de regalos requieren el header `Authorization: Bearer <TOKEN_JWT>`.
 
-* **POST /api/users/login**
-  * Body (JSON):
-    ```json
-    {
-      "email": "juan@example.com",
-      "password": "password123"
-    }
-    ```
-  * Respuesta exitosa (200):
-    ```json
-    {
-      "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
-      "name": "Juan Pérez",
-      "email": "juan@example.com",
-      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-    }
-    ```
+| Método | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/api/regalos/mios` | Obtiene tu lista de regalos ordenada por prioridad y fecha (sin `compradoPor`). |
+| `GET` | `/api/regalos/usuario/:userId` | Obtiene la lista de un familiar con `compradoPor` poblado (si `:userId` es tuyo, aplica anti-spoiler). |
+| `GET` | `/api/regalos/mis-compras` | Lista los regalos que tú ya apartaste para otros familiares. |
+| `POST` | `/api/regalos` | Crea un regalo (`titulo`, `descripcion?`, `enlace?` `http/https`, `precioAprox?`, `prioridad?` `1-4`). |
+| `PUT` | `/api/regalos/:id` | Edita un regalo propio. |
+| `DELETE` | `/api/regalos/:id` | Elimina un regalo propio (o lo archiva en silencio si ya fue apartado). |
+| `PUT` | `/api/regalos/:id/comprar` | Aparta atómicamente el regalo de otro familiar. |
+| `PUT` | `/api/regalos/:id/liberar` | Libera un regalo que tú habías apartado (si estaba archivado, lo borra definitivamente). |
 
-* **GET /api/users/data**
-  * Headers requeridos:
-    ```http
-    Authorization: Bearer <TOKEN_JWT>
-    ```
+## Autor
 
----
-
-### Tareas (`/api/tareas`)
-
-Todos los endpoints de tareas son privados y requieren enviar el token JWT en las cabeceras HTTP (`Authorization: Bearer <TOKEN_JWT>`).
-
-| Método | Endpoint | Acceso | Descripción |
-| :--- | :--- | :--- | :--- |
-| GET | `/api/tareas` | Privado | Obtiene todas las tareas asociadas al usuario autenticado. |
-| POST | `/api/tareas` | Privado | Crea una nueva tarea asociada al usuario en sesión. |
-| PUT | `/api/tareas/:id` | Privado | Actualiza la descripción de una tarea existente (solo si pertenece al usuario). |
-| DELETE | `/api/tareas/:id` | Privado | Elimina una tarea existente (solo si pertenece al usuario). |
-
-#### Detalles y Ejemplos de Petición
-
-* **GET /api/tareas**
-  * Headers: `Authorization: Bearer <TOKEN_JWT>`
-  * Respuesta exitosa (200): Lista con los objetos de las tareas del usuario.
-
-* **POST /api/tareas**
-  * Headers: `Authorization: Bearer <TOKEN_JWT>`
-  * Body (JSON):
-    ```json
-    {
-      "descripcion": "Completar la documentación de la API"
-    }
-    ```
-
-* **PUT /api/tareas/:id**
-  * Headers: `Authorization: Bearer <TOKEN_JWT>`
-  * Parámetro URL: `:id` (ID de MongoDB de la tarea)
-  * Body (JSON):
-    ```json
-    {
-      "descripcion": "Completar la documentación de la API y realizar pruebas"
-    }
-    ```
-
-* **DELETE /api/tareas/:id**
-  * Headers: `Authorization: Bearer <TOKEN_JWT>`
-  * Parámetro URL: `:id` (ID de MongoDB de la tarea)
-  * Respuesta exitosa (200):
-    ```json
-    {
-      "id": ":id"
-    }
-    ```
-
-## Autor:
-Sebastian A. Chan Hernández.
-
-
-Ingeniería de Software - Anáhuac Mayab
+Sebastian A. Chan Hernández — Ingeniería de Software, Anáhuac Mayab

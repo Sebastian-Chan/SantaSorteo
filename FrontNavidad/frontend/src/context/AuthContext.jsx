@@ -5,18 +5,23 @@ const AuthContext = createContext()
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')))
 
     useEffect(() => {
         const token = localStorage.getItem('token')
         if (token) {
             fetchApi('/users/data')
-                .then(data => setUser(data))
-                .catch(() => localStorage.removeItem('token'))
+                .then((data) => setUser(data))
+                .catch(() => {
+                    localStorage.removeItem('token')
+                    setUser(null)
+                })
                 .finally(() => setLoading(false))
-        } else {
-            setLoading(false)
         }
+
+        const handleUnauthorized = () => setUser(null)
+        window.addEventListener('auth:unauthorized', handleUnauthorized)
+        return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
     }, [])
 
     const login = async (email, password) => {
@@ -25,7 +30,7 @@ export const AuthProvider = ({ children }) => {
             body: JSON.stringify({ email, password })
         })
         localStorage.setItem('token', data.token)
-        setUser(data)
+        setUser({ _id: data._id, name: data.name, email: data.email })
     }
 
     const register = async (name, email, password, codigoFamilia) => {
@@ -34,7 +39,7 @@ export const AuthProvider = ({ children }) => {
             body: JSON.stringify({ name, email, password, codigoFamilia })
         })
         localStorage.setItem('token', data.token)
-        setUser(data)
+        setUser({ _id: data._id, name: data.name, email: data.email })
     }
 
     const logout = () => {
@@ -49,4 +54,5 @@ export const AuthProvider = ({ children }) => {
     )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext)

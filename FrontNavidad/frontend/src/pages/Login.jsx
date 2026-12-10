@@ -21,8 +21,11 @@ export default function Login() {
             if (isLogin) {
                 await login(email, password)
             } else {
-                if (!name || !codigoFamilia) {
+                if (!name.trim() || !codigoFamilia.trim()) {
                     throw new Error('Por favor completa todos los campos de registro.')
+                }
+                if (password.length < 5) {
+                    throw new Error('La contraseña debe tener al menos 5 caracteres.')
                 }
                 await register(name, email, password, codigoFamilia)
             }
@@ -88,8 +91,9 @@ export default function Login() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
+                            minLength={isLogin ? undefined : 5}
                             className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-red-500"
-                            placeholder="••••••••"
+                            placeholder={isLogin ? '••••••••' : 'Mínimo 5 caracteres'}
                         />
                     </div>
 
@@ -119,7 +123,11 @@ export default function Login() {
                 {/* Botón para alternar entre Login y Registro */}
                 <div className="mt-6 text-center">
                     <button
-                        onClick={() => setIsLogin(!isLogin)}
+                        type="button"
+                        onClick={() => {
+                            setIsLogin(!isLogin)
+                            setError('')
+                        }}
                         className="text-sm text-red-400 hover:underline focus:outline-none"
                     >
                         {isLogin ? '¿No tienes cuenta? Regístrate aquí' : '¿Ya tienes cuenta? Inicia sesión'}

@@ -3,30 +3,39 @@ const bcrypt = require('bcrypt')
 const asyncHandler = require('express-async-handler')
 const User = require('../models/usersModel')
 
+const EMAIL_REGEX = /^\S+@\S+\.\S+$/
+
 const register = asyncHandler(async (req, res) => {
     const { name, email, password, codigoFamilia } = req.body
 
-    if (!name) {
+    if (typeof name !== 'string' || !name.trim()) {
         res.status(400)
         throw new Error('Favor de teclear el nombre')
     }
 
-    if (!email) {
+    if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
         res.status(400)
-        throw new Error('Favor de teclear el email')
+        throw new Error('Favor de teclear un email válido')
     }
 
-    if (!password) {
+    if (typeof password !== 'string' || password.length < 5) {
         res.status(400)
-        throw new Error('Favor de teclear el password')
+        throw new Error('La contraseña debe tener al menos 5 caracteres')
     }
 
-    if (process.env.CODIGO_FAMILIA && codigoFamilia !== process.env.CODIGO_FAMILIA) {
+    // Validación fail-closed: siempre exige CODIGO_FAMILIA configurado y coincidente
+    if (
+        !process.env.CODIGO_FAMILIA ||
+        typeof codigoFamilia !== 'string' ||
+        codigoFamilia !== process.env.CODIGO_FAMILIA
+    ) {
         res.status(401)
         throw new Error('Código familiar incorrecto')
     }
 
-    const userExists = await User.findOne({ email: email.toLowerCase().trim() })
+    const emailNormalizado = email.toLowerCase().trim()
+
+    const userExists = await User.findOne({ email: emailNormalizado })
     if (userExists) {
         res.status(400)
         throw new Error('Ese usuario ya existe')
@@ -36,8 +45,8 @@ const register = asyncHandler(async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     const user = await User.create({
-        name,
-        email,
+        name: name.trim(),
+        email: emailNormalizado,
         password: hashedPassword
     })
 
@@ -57,7 +66,12 @@ const register = asyncHandler(async (req, res) => {
 const login = asyncHandler(async (req, res) => {
     const { email, password } = req.body
 
-    const user = await User.findOne({ email: email?.toLowerCase().trim() })
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+        res.status(400)
+        throw new Error('Favor de proporcionar email y contraseña válidos')
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() })
 
     if (user && (await bcrypt.compare(password, user.password))) {
         res.status(200).json({
@@ -78,7 +92,7 @@ const data = asyncHandler(async (req, res) => {
 
 const getFamilia = asyncHandler(async (req, res) => {
     const miembros = await User.find()
-        .select('_id name email createdAt')
+        .select('_id name createdAt')
         .sort({ name: 1 })
 
     res.status(200).json(miembros)
